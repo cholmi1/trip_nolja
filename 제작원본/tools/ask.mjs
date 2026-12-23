@@ -1,0 +1,11 @@
+// 이름 검색(Nominatim, 1초에 한 번)으로 식당·숙소가 지도에 있는지 확인한다. 사용: node tools/ask.mjs
+import fs from 'node:fs';import {CITIES} from '../src/cities.js';
+const w=ms=>new Promise(r=>setTimeout(r,ms)),J=f=>JSON.parse(fs.readFileSync(f)),read=(f,h)=>{const o={};let c;for(const l of fs.readFileSync(f,'utf8').split(/\r?\n/)){if(l[0]==='#')o[c=l.slice(1)]??=[];else if(l.includes('|'))o[c].push(h(l.split('|')))}return o};
+const info={eats:read('data/eats.txt',a=>({name:a[0],menu:a.at(-3),price:+a.at(-2),desc:a.at(-1)})),stays:read('data/stays.txt',a=>({name:a[0],price:+a.at(-2),desc:a.at(-1)}))};
+const DONE='data/.ask.json',seen=fs.existsSync(DONE)?J(DONE):{};
+for(const [kind,file] of [['eats','data/ask.txt'],['stays','data/askh.txt']]){const F=`data/${kind}.json`,O=J(F),Q=read(file,a=>({name:a[0],q:a[1]}));
+ for(const id in Q){const c=CITIES.find(x=>x.id===id),k=Math.min(.35,c.km/80);O[id]??=[];const miss=[];for(const {name,q} of Q[id]){const key=kind+id+name;let r=seen[key];
+   if(!r){for(let t=0;t<3&&!r;t++){try{const u=await fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({format:'jsonv2',q,limit:4,extratags:1,namedetails:1,addressdetails:0,bounded:1,viewbox:[c.lon-k,c.lat+k,c.lon+k,c.lat-k].join()}),{headers:{'User-Agent':'trip-planner-dev/1.0'},signal:AbortSignal.timeout(15000)});if(u.ok)r=(await u.json()).filter(x=>kind==='eats'?/amenity|shop/.test(x.category)&&/restaurant|fast_food|cafe|bar|pub|ice_cream|bakery|pastry|confectionery|deli|seafood|food_court/.test(x.type):x.category==='tourism'||x.type==='hotel').map(x=>({id:'e'+x.osm_type[0]+x.osm_id,n:x.namedetails?.name||x.name,lat:+(+x.lat).toFixed(5),lon:+(+x.lon).toFixed(5),hours:x.extratags?.opening_hours||null,addr:x.display_name.split(', ').slice(1,4).join(', ')}))}catch{}await w(1050)}if(r){seen[key]=r;fs.writeFileSync(DONE,JSON.stringify(seen))}}
+   const e=info[kind][id].find(x=>x.name===name);if(!e){console.log('??',name);continue}O[id]=O[id].filter(x=>x.name!==name);if(!r?.length){miss.push(name);continue}for(const x of r.slice(0,kind==='eats'?3:1))O[id].push({...x,...e})}
+  console.log(kind,id,O[id].length,'없음:',miss.join(', '),'\n   ',O[id].map(x=>x.name+'='+x.n).join('; '));fs.writeFileSync(F,JSON.stringify(O))}}
+console.log('끝');

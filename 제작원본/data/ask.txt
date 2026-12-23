@@ -1,0 +1,84 @@
+#paris
+부용 샤르티에|Bouillon Chartier
+부용 피갈|Bouillon Pigalle
+부용 레퓌블리크|Bouillon République
+라스 뒤 팔라펠|L'As du Fallafel
+폴리도르|Polidor
+르 콩투아르|Le Comptoir du Relais
+비스트로 폴 베르|Bistrot Paul Bert
+셰 자누|Chez Janou
+르 를레 드 랑트르코트|Le Relais de l'Entrecôte
+라 퐁텐 드 마르스|La Fontaine de Mars
+브라스리 립|Brasserie Lipp
+오 피에 드 코숑|Au Pied de Cochon
+브레이즈 카페|Breizh Café
+조세핀 셰 뒤모네|Joséphine Chez Dumonet
+르 셰르슈미디|Le Cherche Midi
+라 메종 로즈|La Maison Rose
+르 콩쉴라|Le Consulat
+라뒤레|Ladurée
+앙젤리나|Angelina
+#london
+디슘|Dishoom
+플랫 아이언|Flat Iron
+파델라|Padella
+리젠시 카페|Regency Cafe
+포피스|Poppies
+골든 하인드|Golden Hind
+록 앤 솔 플레이스|Rock & Sole Plaice
+더 세븐 스타스|The Seven Stars
+룰스|Rules
+세인트 존|St. John
+바라피나|Barrafina
+코야|Koya
+바오|Bao
+킬른|Kiln
+앵커 앤 호프|The Anchor & Hope
+조지 인|The George Inn
+예 올드 체셔 치즈|Ye Olde Cheshire Cheese
+#newyork
+카츠 델리카트슨|Katz's Delicatessen
+조스 피자|Joe's Pizza
+존스 오브 블리커|John's of Bleecker Street
+롬바르디스|Lombardi's
+러스 앤 도터스|Russ & Daughters
+에싸 베이글|Ess-a-Bagel
+피터 루거|Peter Luger Steak House
+킨스 스테이크하우스|Keens Steakhouse
+그랜드 센트럴 오이스터 바|Grand Central Oyster Bar
+조스 상하이|Joe's Shanghai
+남와 티 팔러|Nom Wah Tea Parlor
+시안 페이머스 푸즈|Xi'an Famous Foods
+바니 그린그래스|Barney Greengrass
+르뱅 베이커리|Levain Bakery
+할랄 가이즈|The Halal Guys
+세렌디피티 3|Serendipity 3
+프린스 스트리트 피자|Prince Street Pizza
+제이쥐 멜론|J.G. Melon
+베셀카|Veselka
+엘렌스 스타더스트|Ellen's Stardust Diner
+#danang
+반쎄오 바즈엉|Bánh Xèo Bà Dưỡng
+미꽝 1A|Mì Quảng 1A
+미꽝 바무아|Mỳ Quảng Bà Mua
+분짜까 109|Bún Chả Cá 109
+마담란|Madame Lân
+쩐|Trần
+냐벱|Nhà Bếp
+벱꾸온|Bếp Cuốn
+목 시푸드|Hải sản Mộc
+남단|Hải sản Năm Đảnh
+퍼 박하이|Phở Bắc Hải
+반미 바란|Bánh mì Bà Lan
+피자포피스|Pizza 4P's
+꽁까페|Cộng Cà Phê
+반베오 바베|Bánh Bèo Bà Bé
+#gyeongju
+교리김밥|교리김밥
+맷돌순두부|맷돌순두부
+숙영식당|숙영식당
+함양집|함양집
+교동쌈밥|교동쌈밥
+별채반|별채반
+황남맷돌순두부|황남맷돌순두부
+삼릉고향칼국수|삼릉고향칼국수

@@ -1,0 +1,81 @@
+#seoul
+롯데호텔 서울|롯데호텔 서울
+신라스테이 광화문|신라스테이 광화문
+나인트리 명동|나인트리 명동
+이비스 앰배서더 인사동|이비스 앰배서더 인사동
+#busan
+파라다이스 호텔 부산|파라다이스호텔 부산
+신라스테이 해운대|신라스테이 해운대
+토요코인 부산역|토요코인 부산역
+롯데호텔 부산|롯데호텔 부산
+아르반 호텔|아르반 호텔
+#jeju
+신라스테이 제주|신라스테이 제주
+롯데호텔 제주|롯데호텔 제주
+제주신라호텔|제주신라호텔
+메종글래드 제주|메종글래드 제주
+#gyeongju
+힐튼 경주|힐튼 경주
+라한셀렉트 경주|라한셀렉트
+코모도호텔 경주|코모도호텔
+황남관|황남관
+#tokyo
+호텔 그레이스리 신주쿠|ホテルグレイスリー新宿
+미쓰이 가든 호텔 우에노|三井ガーデンホテル上野
+아사쿠사 뷰 호텔|浅草ビューホテル
+미쓰이 가든 호텔 긴자|三井ガーデンホテル銀座プレミア
+도미 인 우에노|ドーミーイン上野
+#osaka
+스위소텔 난카이 오사카|スイスホテル南海大阪
+크로스 호텔 오사카|クロスホテル大阪
+호텔 한큐 레스파이어|ホテル阪急レスパイア大阪
+도미 인 신사이바시|ドーミーイン 心斎橋
+호텔 몬토레 그라스미어|ホテルモントレグラスミア大阪
+#kyoto
+호텔 그란비아 교토|ホテルグランヴィア京都
+미쓰이 가든 호텔 교토|三井ガーデンホテル京都四条
+도미 인 교토|ドーミーイン 京都
+크로스 호텔 교토|クロスホテル京都
+#fukuoka
+JR 규슈 호텔 블라썸|JR九州ホテルブラッサム博多中央
+미야코 호텔 하카타|都ホテル 博多
+솔라리아 니시테쓰|ソラリア西鉄ホテル福岡
+니시테쓰 인 덴진|西鉄イン天神
+#taipei
+시저 파크 타이베이|台北凱撒大飯店
+저스트 슬립 시먼딩|捷絲旅 西門
+오쿠라 프레스티지|大倉久和大飯店
+코스모스 호텔|天成大飯店
+#hongkong
+더 솔즈베리 YMCA|The Salisbury YMCA
+더 페닌슐라|The Peninsula Hong Kong
+이비스 센트럴 셩완|ibis Hong Kong Central
+코디스|Cordis Hong Kong
+#bangkok
+노보텔 방콕 온 시암|Novotel Bangkok on Siam Square
+쉐라톤 그랑데 수쿰윗|Sheraton Grande Sukhumvit
+이비스 스타일 수쿰윗|ibis Styles Bangkok Sukhumvit
+리바 수르야|Riva Surya
+#danang
+푸라마 리조트|Furama Resort Danang
+무엉탄 럭셔리|Mường Thanh Luxury Đà Nẵng
+노보텔 다낭|Novotel Danang
+알라카르트|A La Carte Da Nang
+#singapore
+마리나베이 샌즈|Marina Bay Sands
+파크로열 컬렉션 피커링|Parkroyal Collection Pickering
+이비스 벤쿨렌|ibis Singapore on Bencoolen
+호텔 보스|Hotel Boss
+#rome
+호텔 산타 마리아|Hotel Santa Maria Trastevere
+#barcelona
+호텔 콜론|Hotel Colón Barcelona
+#istanbul
+호텔 아미라|Hotel Amira Istanbul
+#newyork
+포드 51|Pod 51
+시티즌M 타임스스퀘어|citizenM New York Times Square
+#sydney
+러셀 호텔|The Russell Hotel
+이비스 달링하버|ibis Sydney Darling Harbour
+YHA 시드니 하버|Sydney Harbour YHA

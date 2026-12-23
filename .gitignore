@@ -1,0 +1,4 @@
+node_modules/
+app/link.js
+제작원본/data/.*
+나눠 줄 것/
