@@ -48,7 +48,7 @@ fs.writeFileSync(D+'/처음 읽어 주세요.txt','\ufeff'+`떠날지도
    가기 전에 공식 사이트에서 다시 확인하세요.
 `.replace(/\r?\n/g,'\r\n'));
 const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]),F=walk(D);
-for(const f of F){if(/link\.js$/.test(f))throw new Error('연결 확인값이 들어 있습니다');if(/\.(js|mjs|html|css|txt|cmd)$/.test(f)&&!/textures/.test(f)){const t=fs.readFileSync(f,'utf8');if(/\b(sk-[A-Za-z0-9_-]{20,}|AIza[\w-]{30,}|gsk_\w{20,})|cholm|C:\\\\?Users/i.test(t))throw new Error('개인 정보나 키로 보이는 글자: '+f)}}
+for(const f of F){if(/link\.js$/.test(f))throw new Error('연결 확인값이 들어 있습니다');if(/\.(js|mjs|html|css|txt|cmd)$/.test(f)&&!/textures/.test(f)){const t=fs.readFileSync(f,'utf8').replaceAll('https://cholmi1.github.io','');/* 예전 웹사이트 주소는 공개된 것이라 뺀다 */if(/\b(sk-[A-Za-z0-9_-]{20,}|AIza[\w-]{30,}|gsk_\w{20,})|cholm|C:\\\\?Users/i.test(t))throw new Error('개인 정보나 키로 보이는 글자: '+f)}}
 const Z=path.resolve(OUT,'떠날지도.zip');fs.rmSync(Z,{force:true});
 // 방금 복사한 파일은 보안 검사에 잠깐 잡힐 수 있어 몇 번 다시 해 본다
 for(let k=0;;k++)try{execFileSync('powershell.exe',['-NoProfile','-Command',`$ErrorActionPreference='Stop';Compress-Archive -LiteralPath '${path.resolve(D)}' -DestinationPath '${Z}' -Force`],{stdio:'pipe'});break}catch(e){if(k>5)throw new Error('압축하지 못했습니다. 잠시 뒤 다시 해 주세요.');await new Promise(r=>setTimeout(r,3000))}
