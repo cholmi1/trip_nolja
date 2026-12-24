@@ -6,7 +6,7 @@ for(const f of ['app.js','font.woff2','maplibre.css','node.txt','style.css','tex
 fs.copyFileSync('../index.html',D+'/index.html');fs.copyFileSync('../AI 연결 시작.cmd',D+'/AI 연결 시작.cmd');
 const l=fs.readFileSync('src/link.mjs','utf8'),n=l.replace('const SHARE = false;','const SHARE = true;');if(!n.includes('const SHARE = true;'))throw new Error('SHARE 표시를 찾지 못했습니다');fs.writeFileSync(D+'/app/link.mjs',n);
 // 함께 넣은 공개 프로그램의 이용 허락 글
-const m=await build({entryPoints:['src/main.js'],bundle:true,write:false,metafile:true,format:'iife',external:['worker:*'],logLevel:'silent'}),P=new Set(['pretendard']);
+const m=await build({entryPoints:['src/main.js'],bundle:true,write:false,metafile:true,format:'iife',define:{__WEB__:'false'},external:['worker:*'],logLevel:'silent'}),P=new Set(['pretendard']);
 for(const f of Object.keys(m.metafile.inputs)){const x=/^node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(f);if(x)P.add(x[1])}
 const lic=[...P].sort().map(p=>{const d='node_modules/'+p,j=JSON.parse(fs.readFileSync(d+'/package.json')),f=fs.readdirSync(d).filter(x=>/^(licen[sc]e|copying|notice)/i.test(x)).map(x=>fs.readFileSync(d+'/'+x,'utf8')).join('\n');const own='licenses/'+p+'.txt',ff=f||(fs.existsSync(own)?fs.readFileSync(own,'utf8'):'');if(!ff)throw new Error('허락 글이 없습니다: '+p);return `${'='.repeat(60)}\n${p} ${j.version} (${j.license||'허락 글 참고'})\n\n${ff}`});
 fs.writeFileSync(D+'/app/licenses.txt','\ufeff'+`떠날지도에 들어 있는 공개 자료와 프로그램\n\n지도와 장소: (c) OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright\n장소 소개: 위키백과, 위키보이지, 위키데이터. CC BY-SA 4.0 (위키데이터는 CC0)\n지구 그림: Solar System Scope, CC BY 4.0. three.js 예제에 담긴 것을 썼습니다. https://www.solarsystemscope.com/textures/\n\n${lic.join('\n\n')}\n`.replace(/\r?\n/g,'\r\n'));

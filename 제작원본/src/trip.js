@@ -62,11 +62,16 @@ export function spansOf(T) {
     for (let k = 0; k < Math.min(n, a.arrDay); k++) S[k] = { from: o.to, to: o.to, fly: true };
     if (a.arrDay >= 0 && a.arrDay < n) { const t = Math.ceil((a.arr + landing(T) + ride) / 10) * 10; S[a.arrDay].from = Math.min(1435, Math.max(o.from, t)); S[a.arrDay].arrive = true; }
   }
-  if (b) { const s = S[n - 1], t = Math.floor((b.dep - early(T) - ride) / 10) * 10; if (t < s.to) { s.to = Math.max(0, t); s.hard = w; } s.leave = t; if (s.from > s.to) s.from = Math.min(s.from, Math.max(0, s.to)); }
+  if (b) { const s = S[n - 1], t = Math.floor((b.dep - early(T) - ride) / 10) * 10; if (t < s.to) { s.to = Math.max(0, t); s.hard = w; } s.leave = t;
+    // 아침 6시 전에 나서야 하면 그날은 들를 시간이 없다. 전날 밤에 나서야 하면 전날 일정도 그 시각에 맞춘다.
+    if (t < 360) { s.gone = `${b.rail ? '열차' : '비행기'}가 ${E.hm(b.dep)}에 떠납니다.`; const p = S[n - 2]; if (t < 0 && p) { p.eve = 1440 + t; if (p.eve < p.to) { p.to = p.eve; p.hard = w; } } }
+    else if (s.from > s.to) s.from = Math.min(s.from, s.to);
+  }
   return S;
 }
-export const nights = T => { const a = leg(T, false); return Math.max(0, T.days.length - 1 - (a ? Math.max(0, a.arrDay) : 0)); };
-export const stayDays = T => { const a = leg(T, false), k = a ? Math.max(0, a.arrDay) : 0; return [Math.min(k, T.days.length - 1), T.days.length - 1]; };
+/* 숙소에 들어가는 날과 나오는 날. 새벽 비행기라 전날 밤에 나서면 하루 일찍 나온다. */
+export const stayDays = T => { const a = leg(T, false), k = Math.min(a ? Math.max(0, a.arrDay) : 0, T.days.length - 1), out = T.days.length - 1 - (leg(T, true) && spansOf(T).at(-1).leave < 0 ? 1 : 0); return [k, Math.max(k, out)]; };
+export const nights = T => { const [a, b] = stayDays(T); return b - a; };
 const pad = n => String(n).padStart(2, '0');
 export const iso = d => d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : '';
 
@@ -93,9 +98,11 @@ export const toBook = T => T.days.flatMap((d, n) => d.items.filter(i => BOOK[i.n
 /* 놓치면 안 되는 것 */
 export function deadlines(T) {
   const out = [], l = landOf(T.city), a = leg(T, false), b = leg(T, true), w = a && a.rail ? '역' : '공항', d = n => { const x = E.dateOf(T.start, n); return x ? `${x.getMonth() + 1}월 ${x.getDate()}일` : ''; };
+  // 자정을 넘겨 전날이 되면 날짜를 함께 적는다
+  const clock = (n, m) => (m < 0 ? `전날${T.start ? `(${d(n - 1)})` : ''} ` : '') + E.hm((m + 1440) % 1440);
   if (l && l.entry && l.entry.need) out.push({ big: l.entry.form, when: T.start ? (l.entry.days <= 3 ? `${d((a ? Math.max(0, a.arrDay) : 0) - l.entry.days)}부터 도착 전까지` : `늦어도 ${d(-l.entry.days)}까지`) : `도착 ${l.entry.days}일 전`, body: l.entry.note, url: l.entry.url, key: 'form' });
-  if (a) out.push({ big: `${E.hm((a.dep - early(T) + 1440) % 1440)}까지 ${a.from.name}`, when: `${d(0) || '떠나는 날'} ${E.hm(a.dep)} 출발`, body: `${a.rail ? '열차' : '비행기'}가 떠나기 ${E.dur(early(T))} 전입니다.${a.sure ? '' : ' 아직 정하지 않은 예시 시각입니다.'}` });
-  if (b) out.push({ big: `${E.hm((b.dep - early(T) + 1440) % 1440)}까지 ${b.from.name}`, when: `${d(T.days.length - 1) || '돌아오는 날'} ${E.hm(b.dep)} 출발`, body: `시내에서 ${E.hm(Math.max(0, spansOf(T).at(-1).leave))}에는 나서야 합니다.${b.sure ? '' : ' 아직 정하지 않은 예시 시각입니다.'}`, key: 'back' });
+  if (a) out.push({ big: `${clock(0, a.dep - early(T))}까지 ${a.from.name}`, when: `${d(0) || '떠나는 날'} ${E.hm(a.dep)} 출발`, body: `${a.rail ? '열차' : '비행기'}가 떠나기 ${E.dur(early(T))} 전입니다.${a.sure ? '' : ' 아직 정하지 않은 예시 시각입니다.'}` });
+  if (b) out.push({ big: `${clock(T.days.length - 1, b.dep - early(T))}까지 ${b.from.name}`, when: `${d(T.days.length - 1) || '돌아오는 날'} ${E.hm(b.dep)} 출발`, body: `시내에서 ${clock(T.days.length - 1, spansOf(T).at(-1).leave)}에는 나서야 합니다.${b.sure ? '' : ' 아직 정하지 않은 예시 시각입니다.'}`, key: 'back' });
   const k = toBook(T); if (k.length) out.push({ big: `미리 예약할 곳 ${k.length}곳`, when: k.map(x => x.name).slice(0, 3).join(', '), body: k.map(x => `${x.name}: ${x.why}`).join('. ') + '.', key: 'book' });
   return out;
 }

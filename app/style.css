@@ -126,3 +126,5 @@ progress{width:100%;max-width:520px;height:10px;margin-top:14px;appearance:none;
 /* 캡처로 만들기, 구글 지도로 보내기 */
 .alt{display:flex;flex-wrap:wrap;gap:0 24px}.how .row{align-items:center}.how p{margin:0}.how li>p:first-child{font-weight:600;padding-top:1px}.how fieldset{min-width:0}.cl .res li{flex-wrap:wrap}.again{flex:1 0 100%;padding-left:34px}.mine>.row{margin-top:14px}
 @media(max-width:859px){.alt{justify-content:center}}
+.moved{margin-top:18px;padding:14px 16px;border:1px solid #7f93bd;border-radius:var(--r);background:#0b1738e6;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;font-size:15px}.moved p{flex:1 1 200px}.moved .line{color:var(--ink)}
+.bk section{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:12px}.bk h3{font-size:18px;margin:0}.bk .row{align-items:center}.who2{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}.bks li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 0}.bks small{display:block;color:var(--sub);font-size:14px}.bk .ck.one{align-items:start;padding:8px 0;min-height:0}

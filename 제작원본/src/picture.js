@@ -1,7 +1,10 @@
 // 일정을 그림 한 장으로 저장한다.
 import E from './engine.cjs';
 import { DAY } from './colors.js';
-export function picture(trip, rowsOf, lines = []) {
+export async function picture(trip, rowsOf, lines = []) {
+  // 웹사이트에서는 글꼴을 필요한 글자만 받으므로, 그리기 전에 쓸 글자를 먼저 받아 둔다
+  const all = [trip.title, ...lines, ...trip.days.flatMap(d => d.items.map(i => i.name + ((trip.places[i.id] || {}).menu || ''))), '0123456789:. ~, 일차월요도착하는날돌아오비어있수목금토'].join('');
+  await Promise.race([document.fonts.load('600 30px "Pretendard Variable"', all).catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
   const W = 1080, P = 72, c = document.createElement('canvas'), x = c.getContext('2d'), F = 'Pretendard Variable, Malgun Gothic, sans-serif';
   const wrap = (t, w) => { const o = []; let l = ''; for (const ch of t) { if (x.measureText(l + ch).width > w && l) { o.push(l); l = ch; } else l += ch; } o.push(l); return o.slice(0, 2); };
   const top = 270 + lines.length * 42; let h = top + 60; trip.days.forEach(d => { h += 118 + Math.max(1, d.items.length) * 66; });

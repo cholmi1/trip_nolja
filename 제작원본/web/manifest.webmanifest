@@ -1,0 +1,29 @@
+{
+ "name": "떠날지도",
+ "short_name": "떠날지도",
+ "description": "여행 일정을 자동으로도, 손으로도 만드는 앱",
+ "lang": "ko",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#050a18",
+ "theme_color": "#050a18",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

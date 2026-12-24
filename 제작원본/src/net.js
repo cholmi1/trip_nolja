@@ -23,8 +23,8 @@ export async function weather(city, start, n) {
   const off = Math.round((a - today) / 864e5), out = {};
   const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error('날씨 응답 ' + r.status); return (await r.json()).daily; };
   const at = `latitude=${city.lat}&longitude=${city.lon}&timezone=auto`;
-  if (off >= 0 && off <= 15) {
-    const w = await get(`https://api.open-meteo.com/v1/forecast?${at}&forecast_days=16&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max`);
+  if (off <= 15 && off + n > 0 && off >= -90) { // 여행 중이면 지난날도 함께 받는다
+    const w = await get(`https://api.open-meteo.com/v1/forecast?${at}&forecast_days=16${off < 0 ? `&past_days=${-off}` : ''}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max`);
     for (let i = 0; i < n; i++) { const k = w.time.indexOf(iso(new Date(y, m - 1, d + i))); if (k >= 0 && w.temperature_2m_max[k] != null) out[i] = { type: 'forecast', text: WX(w.weather_code[k]), max: Math.round(w.temperature_2m_max[k]), min: Math.round(w.temperature_2m_min[k]), rain: w.precipitation_probability_max[k] || 0 }; }
   } else if (off > 15) {
     let back = 1; while (new Date(y - back, m - 1, d + n - 1) > new Date(today - 7 * 864e5)) back++;
