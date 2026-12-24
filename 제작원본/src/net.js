@@ -3,11 +3,11 @@ let gate = Promise.resolve();
 const slow = f => { const p = gate.then(f); gate = p.catch(() => {}).then(() => new Promise(r => setTimeout(r, 1100))); return p; }; // 1초에 한 번만 묻는다
 const near = (c, k) => `&viewbox=${c.lon - k},${c.lat + k},${c.lon + k},${c.lat - k}`;
 export const search = (q, around, limit = 5) => slow(async () => {
-  const get = async extra => { const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&extratags=1&addressdetails=1&accept-language=ko&limit=${Math.max(limit, 5)}&q=${encodeURIComponent(q)}${extra}`); if (!r.ok) throw new Error('위치 자료 응답 ' + r.status); return r.json(); };
+  const get = async extra => { const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&extratags=1&namedetails=1&addressdetails=1&accept-language=ko&limit=${Math.max(limit, 5)}&q=${encodeURIComponent(q)}${extra}`); if (!r.ok) throw new Error('위치 자료 응답 ' + r.status); return r.json(); };
   const rows = await get(around ? near(around, 0.6) + '&bounded=1' : '');
   const st = /역$/.test(q), rail = r => r.category === 'railway' && r.type === 'station' ? 0 : r.category === 'railway' ? 1 : 2;
   if (st) rows.sort((a, b) => rail(a) - rail(b) || (b.importance || 0) - (a.importance || 0));
-  return rows.slice(0, limit).map(r => ({ name: st && r.name + '역' === q ? q : r.name || q, lat: +r.lat, lon: +r.lon, type: r.type, kind: r.category, hours: r.extratags && r.extratags.opening_hours || null, addr: r.display_name, country: r.address && r.address.country || '' }));
+  return rows.slice(0, limit).map(r => ({ name: st && r.name + '역' === q ? q : r.name || q, names: Object.entries(r.namedetails || {}).filter(([k]) => /^((alt_|official_|short_)?name)(:(ko|en|ja|zh|th|vi))?$/.test(k)).flatMap(([, v]) => v.split(';')), lat: +r.lat, lon: +r.lon, type: r.type, kind: r.category, hours: r.extratags && r.extratags.opening_hours || null, addr: r.display_name, no: r.address && r.address.house_number || '', country: r.address && r.address.country || '' }));
 });
 // 도시만 찾는다. 「나고야」처럼 역 이름에 가려지면 「나고야시」로 한 번 더 찾는다.
 export async function findCity(q) {

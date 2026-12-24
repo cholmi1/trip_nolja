@@ -12,3 +12,4 @@ test('주소는 번지까지만 남긴다',()=>{assert.equal(A.plainAddr('〒810
 test('주소로만 찾은 곳은 근거에 이름이 있어야 미리 고른다',()=>{const x={source:'https://a.jp',lat:1,spot:'addr'};assert.ok(!A.trust('foods',{...x,link:'shut'}).ok);assert.ok(A.trust('foods',{...x,link:'named'}).ok)});
 
 test('영업시간을 우리말로 보여 준다',()=>{assert.equal(A.sayHours('Mo-Su 05:00-25:45'),'매일 05:00~다음 날 01:45');assert.equal(A.sayHours('Mo-Fr,Su 11:00-15:00,17:00-22:00; Tu off'),'월~금,일 11:00~15:00,17:00~22:00, 화 휴무')});
+test('지도에 적힌 다른 언어 이름으로도 같은 곳인지 본다',()=>{const r={name:'짐 톰슨 하우스',names:['พิพิธภัณฑ์บ้านจิม ทอมป์สัน','Jim Thompson House'],kind:'tourism'};assert.ok(A.sameSpot(r,{name:'짐 톰슨의 집',local:'พิพิธภัณฑ์บ้านจิม ทอมป์สัน'}));assert.ok(A.sameSpot(r,{name:'짐 톰슨의 집',en:'Jim Thompson House'}));assert.ok(!A.sameSpot(r,{name:'왓 포',local:'วัดโพธิ์',en:'Wat Pho'}))});

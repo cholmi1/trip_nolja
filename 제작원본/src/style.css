@@ -123,3 +123,6 @@ progress{width:100%;max-width:520px;height:10px;margin-top:14px;appearance:none;
 .body{grid-template-columns:1fr;grid-template-rows:32vh 1fr}.mapw{order:-1}.side{border:0}.tabs{padding:0 16px}.days{padding:10px 16px}#panel{padding-inline:12px}.it{grid-template-columns:30px 48px 1fr}.main{grid-template-columns:52px 1fr auto;gap:10px;padding-right:4px}.main img,.main .ph{width:52px;height:52px}.meal .main .ph{height:40px}.mv{padding-left:76px}.mv::before{left:107px}.mv>:first-child{margin-left:48px}.edit{padding-inline:8px}.dlg-in{padding:14px 18px 20px}.maplibregl-ctrl-top-right{display:none}.days button{min-height:50px}}
 @media(max-width:859px) and (max-height:700px){h1{margin-bottom:8px}.hero-in{bottom:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.hero{height:170vh}}
+/* 캡처로 만들기, 구글 지도로 보내기 */
+.alt{display:flex;flex-wrap:wrap;gap:0 24px}.how .row{align-items:center}.how p{margin:0}.how li>p:first-child{font-weight:600;padding-top:1px}.how fieldset{min-width:0}.cl .res li{flex-wrap:wrap}.again{flex:1 0 100%;padding-left:34px}.mine>.row{margin-top:14px}
+@media(max-width:859px){.alt{justify-content:center}}

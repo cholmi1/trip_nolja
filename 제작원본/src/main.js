@@ -11,6 +11,8 @@ import * as R from './trip.js';
 import * as V from './pages.js';
 import * as AI from './ask.js';
 import * as API from './api.js';
+import * as CLIP from './clip.js';
+import { kml, counts, fileName } from './kml.js';
 import { brief } from './words.js';
 import { createGlobe } from './globe.js';
 import { createMap, DAY } from './map.js';
@@ -68,12 +70,12 @@ function cover() {
         <div class="fld"><span class="lab" id="dl">며칠</span><div class="step" role="group" aria-labelledby="dl"><button type="button" data-days="-1" aria-label="하루 줄이기">−</button><output id="days" aria-live="polite">${F.days}일</output><button type="button" data-days="1" aria-label="하루 늘리기">+</button></div></div>
         <p class="err wide" id="date-e" hidden></p>
         <button class="go wide" type="submit">일정 만들기</button>
-        <button class="txt wide" type="button" data-go="manual">빈 일정에서 직접 짜기</button>
+        <div class="alt wide"><button class="txt" type="button" data-go="clip">캡처나 글로 만들기</button><button class="txt" type="button" data-go="manual">직접 짜기</button></div>
       </form></div>
     <div class="fall" aria-hidden="true"><p class="fall-n"></p><p class="fall-l"></p></div></div></section>
   <section id="pick" class="pick"></section>
   <section id="mine" class="mine"><h2>내 일정</h2>${l.length ? `<ul class="trips">${l.map(t => { const im = Object.values(t.places).find(p => p.img); return `<li><button type="button" class="trip" data-open="${esc(t.id)}">${im ? `<img src="${photo(im.img, 330)}" alt="" loading="lazy">` : '<i></i>'}<span><b>${esc(t.title)}</b><small>${t.start ? esc(t.start.replace(/-/g, '. ')) + ', ' : ''}${t.days.length}일</small></span></button><button type="button" class="ib" data-del="${esc(t.id)}" aria-label="${esc(t.title)} 지우기">${svg('x')}</button></li>`; }).join('')}</ul>` : '<p class="quiet">만든 일정이 여기에 모입니다. 이 브라우저에만 저장됩니다.</p>'}
-    <button type="button" class="line" data-go="paste">적어 둔 일정 붙여넣기</button></section></main>
+    <div class="row"><button type="button" class="line" data-go="clip">캡처나 SNS 글로 만들기</button><button type="button" class="line" data-go="paste">적어 둔 일정 붙여넣기</button></div></section></main>
   <footer class="foot"><p>장소와 사진은 위키데이터·위키미디어 공용, 지도와 위치는 오픈스트리트맵·OpenFreeMap, 날씨는 Open-Meteo, 환율은 ExchangeRate-API의 공개 자료입니다. 장소 소개의 일부는 한국어 위키백과를 줄여 쓴 것입니다. 지구 사진은 NASA 자료를 가공한 것입니다.</p></footer>`;
   if (F.city) $('#city').value = F.city.name;
   picks(); wireCover();
@@ -192,7 +194,7 @@ async function wx() { const t = T; if (!t.start) { t.weather = {}; return; } try
 const VIEWS = [['home', '한눈에'], ['plan', '일정'], ['go', '항공·교통'], ['stay', '숙소'], ['eat', '맛집'], ['cost', '비용'], ['pack', '준비물']];
 function shell() {
   $('#work').innerHTML = `<header class="bar"><button type="button" class="ib" data-w="home" aria-label="처음으로">${svg('back')}</button><div class="ttl"><input id="title" value="${esc(T.title)}" aria-label="일정 이름" maxlength="40"><button type="button" class="when" data-w="cond"></button></div>
-    <div class="acts"><button type="button" class="ib" data-w="undo" aria-label="되돌리기" disabled>${svg('undo')}</button><button type="button" class="line" data-w="ai">${asking ? '묻는 중' : 'AI 보강'}</button><button type="button" class="line" data-w="again">다시 만들기</button><button type="button" class="go2" data-w="save">그림으로 저장</button></div></header>
+    <div class="acts"><button type="button" class="ib" data-w="undo" aria-label="되돌리기" disabled>${svg('undo')}</button><button type="button" class="line" data-w="ai">${asking ? '묻는 중' : 'AI 보강'}</button><button type="button" class="line" data-w="again">다시 만들기</button><button type="button" class="go2" data-w="save">저장·보내기</button></div></header>
   <nav class="views" aria-label="여행 정보">${VIEWS.map(([k, v]) => `<button type="button" data-v="${k}">${v}</button>`).join('')}</nav>
   <main id="page" class="page" tabindex="-1"></main><div class="body"><section class="side" aria-label="일정"><nav class="tabs" role="tablist">${[['plan', '일정'], ['add', '장소 추가'], ['check', '점검']].map(([k, v]) => `<button type="button" role="tab" id="t-${k}" data-tab="${k}" aria-controls="panel">${v}<em></em></button>`).join('')}</nav><div class="days" role="group" aria-label="날짜"></div><div id="panel" role="tabpanel" tabindex="-1"></div></section>
   <section class="mapw" aria-label="지도"><div id="map"></div><p class="mapmsg">지도를 펼치는 중입니다</p></section></div>`;
@@ -307,7 +309,7 @@ function cardDlg(id) {
   dialog('기사에게 보여주기', `<div class="drv"><p class="drv-s" lang="${lang}">${esc(go)}</p><p class="drv-n" lang="${lang}">${esc(n)}</p>${p.addr ? `<p class="drv-a" lang="${lang}">${esc(p.addr)}</p>` : ''}${n !== name ? `<p class="quiet">${esc(name)}</p>` : ''}<p class="note">${p.addr ? '' : '주소 자료가 없어 이름만 보여 줍니다. '}지도 화면을 함께 보여 주면 더 확실합니다.</p><div class="row end"><button type="button" class="line" data-copy>글로 복사</button><a class="go2 a" href="${esc(V.mapUrl({ lat: p.lat, lon: p.lon }))}" target="_blank" rel="noreferrer">지도 열기</a></div></div>`, d => { $('[data-copy]', d).onclick = () => copy([n, p.addr].filter(Boolean).join('\n'), d); });
 }
 const sayDlg = k => { const p = V.phrasesOf(T.city)[k], l = R.landOf(T.city); dialog(p.ko, `<div class="drv"><p class="drv-n" lang="${l ? l.lang : 'en'}">${esc(p.lo)}</p><p class="quiet">${esc(p.say)}</p></div>`); };
-async function copy(x, box = document.body) { let ok = true; try { await navigator.clipboard.writeText(x); } catch { const ta = document.createElement('textarea'); ta.value = x; box.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } toast(ok ? '글로 복사했습니다.' : '복사하지 못했습니다. 그림으로 저장해 주세요.'); }
+async function copy(x, box = document.body) { let ok = true; try { await navigator.clipboard.writeText(x); } catch { const ta = document.createElement('textarea'); ta.value = x; box.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } toast(ok ? '글로 복사했습니다.' : '복사하지 못했습니다. 그림으로 내려받아 주세요.'); }
 const setHotel = h => { change(() => { T.stay = { id: h.id || '', name: h.name, n: h.n || '', lat: h.lat, lon: h.lon, addr: h.addr || '', in: '15:00', out: '11:00', code: '', memo: '' }; }, `${h.name}에서 출발하고 돌아오는 것으로 바꿨습니다.`); };
 function pickItem(id) { UI.sel = id; UI.edit = null; draw(); const e = $(`[data-it="${id}"]`); if (e) e.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' }); const p = T.places[id]; if (p && p.lat != null && map) map.go(p); }
 function add(p, more) { const m = itemOf(p, more), n = UI.day; change(() => { T.places[m.item.id] = m.place; const it = T.days[n].items; let at = it.length;
@@ -441,6 +443,14 @@ async function run(id, who, ids) {
   while (!a.stop) { await wait(2000); if (a.stop) return; try { const j = await call(`/job?id=${id}`); bad = 0; if (j.state === 'run') { tell(a, `${n} 답을 기다리는 중입니다. ${j.sec >= 60 ? `${Math.floor(j.sec / 60)}분 ` : ''}${j.sec % 60}초 지남`); continue; } if (j.state === 'fail') why = j.error; else { r = AI.read(j.text, ids); if (!r) why = `${n}의 답을 읽지 못했습니다. 한 번 더 물어봐 주세요.`; else if (!AI.count(r)) why = `${n}가 확인한 내용이 없다고 답했습니다.`; } break; } catch (x) { if (++bad > 4) { why = '연결이 끊겼습니다. 「AI 연결 시작」을 다시 켜 주세요.'; break; } } }
   if (a.stop) return; asking = null; if (a.d) a.d.close(); mark(); if (T !== a.t) return toast('다른 일정을 열어서 AI의 답을 넣지 않았습니다.'); if (why) return toast(why); check(r, n);
 }
+/* 이름으로 지도에서 찾고, 없으면 번지까지 맞는 주소로 찾는다. 이름이 다른 곳은 쓰지 않는다. */
+async function locate(x, c) {
+  const near = h => E.km(h, c) < (c.km || 14) * 2.5;
+  for (const q of [...new Set([x.local, x.en, x.name].filter(Boolean))]) { try { const h = (await search(q, c, 5)).find(v => AI.sameSpot(v, x) && near(v)); if (h) { x.lat = h.lat; x.lon = h.lon; x.hours = goodH(h.hours) || x.hours; x.at = h.addr; return true; } } catch { /* 지도 서버가 답하지 않으면 못 찾은 것으로 둔다 */ } }
+  if (!x.addr) return false; const jp = /[\u3040-\u30ff\u4e00-\u9fff]/.test(x.addr) && /일본/.test(c.country || '일본');
+  try { const h = jp ? await jpAddr(AI.plainAddr(x.addr)) : (await search(x.addr, c, 1)).find(v => v.no && x.addr.includes(v.no)); if (h && near(h)) { x.lat = h.lat; x.lon = h.lon; x.spot = 'addr'; x.at = x.addr; return true; } } catch { /* 못 찾은 것으로 둔다 */ }
+  return false;
+}
 /* 받은 식당과 장소를 지도에서 찾고, 근거 주소를 열어 본다 */
 async function check(r, by, seen = {}) {
   const a = asking = { t: T, title: '받은 답을 확인하는 중', now: '근거 주소를 열어 보고 있습니다' }; mark(); askingDlg();
@@ -449,8 +459,7 @@ async function check(r, by, seen = {}) {
   for (const [x, names] of all) x.link = AI.seenIn(seen, x.source, names);
   const links = LINK && all.length ? call('/links', { list: all.slice(0, 40).map(([x, names]) => ({ url: x.source, names })) }, 90000).then(l => l.forEach((v, k) => { all[k][0].link = v.state; if (/^https:/.test(v.url || '') && v.state !== 'dead') all[k][0].source = v.url; })).catch(() => {}) : null;
   const spots = [...r.foods, ...r.adds]; let k = 0;
-  for (const x of spots) { if (a.stop) return; tell(a, `지도에서 찾는 중입니다. ${spots.length}곳 가운데 ${++k}번째`); for (const q of [...new Set([x.local, x.name].filter(Boolean))]) { try { const h = (await search(q, T.city, 5)).find(v => AI.sameSpot(v, x) && E.km(v, T.city) < (T.city.km || 14) * 2.5); if (h) { x.lat = h.lat; x.lon = h.lon; x.hours = goodH(h.hours) || x.hours; break; } } catch { /* 지도 서버가 답하지 않으면 못 찾은 것으로 둔다 */ } }
-    if (x.lat == null && /[\u3040-\u30ff\u4e00-\u9fff]/.test(x.addr) && /일본/.test(T.city.country || '일본')) try { const h = await jpAddr(AI.plainAddr(x.addr)); if (h && E.km(h, T.city) < (T.city.km || 14) * 2.5) { x.lat = h.lat; x.lon = h.lon; x.spot = 'addr'; } } catch { /* 못 찾은 것으로 둔다 */ } }
+  for (const x of spots) { if (a.stop) return; tell(a, `지도에서 찾는 중입니다. ${spots.length}곳 가운데 ${++k}번째`); await locate(x, T.city); }
   tell(a, '근거 주소를 열어 보고 있습니다'); await links; if (a.stop) return; asking = null; if (a.d) a.d.close(); mark(); if (T !== a.t) return toast('다른 일정을 열어서 AI의 답을 넣지 않았습니다.'); resultDlg(r, by);
 }
 const goodH = h => AI.goodHours(h || '');
@@ -485,22 +494,83 @@ function putAi(s, by) {
     T.notes = [...s.notes.map(x => ({ id: uid(), title: x.title, body: x.body, ...src(x) })), ...(T.notes || [])].slice(0, 20);
   }, [s.places.length && `${s.places.length}곳의 내용을 고쳤습니다.`, s.foods.length && `맛집에 ${s.foods.length}곳을 더했습니다.`, filled && `빈 끼니 ${filled}번을 채웠습니다.`, s.adds.length && `가 볼 곳 ${s.adds.length}곳을 넣었습니다.`, s.notes.length && '알아 둘 것은 「한눈에」에 있습니다.'].filter(Boolean).join(' '));
 }
+async function cityOf(q, country = '') { const c = CITIES.find(x => x.name === q); if (c) return c; const l = await findCity(q), r = l.find(x => country && x.country === country) || l[0]; return r ? { id: `w${r.lat.toFixed(3)}_${r.lon.toFixed(3)}`, name: r.name, country: r.country, lat: r.lat, lon: r.lon, km: 14, min: 3 } : null; }
+/* ---------- 캡처 사진과 SNS 글로 일정 만들기 ---------- */
+let clip = { text: '', ans: '' }; // 창을 닫았다 열어도 적은 글이 남는다
+function clipDlg() {
+  let who = pref('ai') || 'claude'; if (!AI.WHO[who]) who = 'claude';
+  dialog('캡처나 SNS 글로 만들기', `<div class="form ai"><p class="quiet">쓰시는 AI가 장소를 뽑고, 앱이 지도에서 위치를 확인해 일정으로 만듭니다. 무료 AI도 됩니다.</p><ol class="how">
+  <li><label for="cl-t">SNS 글이나 메모를 붙여넣으세요</label><textarea id="cl-t" rows="4" maxlength="12000" placeholder="사진만 있으면 비워 두세요">${esc(clip.text)}</textarea></li>
+  <li><fieldset><legend>AI에 질문을 붙여넣고 캡처 사진을 함께 올리세요</legend><div class="wd w4">${Object.entries(AI.WHO).map(([k, v]) => `<label><input type="radio" name="cw" value="${k}" ${k === who ? 'checked' : ''}><span>${v.name}</span></label>`).join('')}</div></fieldset><div class="row"><button type="button" class="line" data-c="copy">질문 복사하기</button><a class="line" id="cl-go" target="_blank" rel="noreferrer"></a></div><p class="note">사진은 이 앱에 올리지 않습니다. 이름, 얼굴, 예약번호가 보이면 가린 뒤 AI에 올리세요.</p></li>
+  <li><label for="cl-a">받은 답을 통째로 붙여넣으세요</label><textarea id="cl-a" rows="4">${esc(clip.ans)}</textarea></li></ol>
+  <p class="err" hidden role="alert"></p><div class="row end"><button type="button" class="go2" data-c="next">장소 확인하기</button></div></div>`, d => {
+    const go = () => { const a = $('#cl-go', d); a.href = AI.WHO[who].url; a.textContent = `${who === 'other' ? '퍼플렉시티' : AI.WHO[who].name} 열기`; }, err = m => { const e = $('.err', d); e.textContent = m; e.hidden = !m; if (m) e.scrollIntoView({ block: 'nearest' }); }; go();
+    d.addEventListener('input', e => { if (e.target.id === 'cl-t') clip.text = e.target.value; if (e.target.id === 'cl-a') { clip.ans = e.target.value; err(''); } });
+    d.addEventListener('change', e => { if (e.target.name === 'cw') { who = e.target.value; go(); } });
+    d.addEventListener('click', e => {
+      const w = e.target.closest('[data-c]')?.dataset.c; if (w === 'copy') return copy(CLIP.ask(clip.text), d); if (w !== 'next') return;
+      if (!clip.ans.trim()) return err('AI에게 받은 답을 붙여넣어 주세요.'); const r = CLIP.read(clip.ans);
+      if (!r) return err('답에서 장소를 찾지 못했습니다. AI의 답을 처음부터 끝까지 복사했는지 확인해 주세요.'); if (!r.spots.length) return err('AI가 장소를 하나도 찾지 못했습니다. 글씨가 잘 보이는 사진으로 다시 물어봐 주세요.');
+      d.close(); clipFind(r);
+    });
+  });
+}
+async function clipFind(r, city = r.city) {
+  let stop = false, d; d = dialog('지도에서 찾는 중', `<div class="busy" role="status"><i></i><p class="now">${esc(city || '도시')} 위치를 찾고 있습니다</p><button type="button" class="line" data-close>그만두기</button></div>`, x => x.addEventListener('close', () => { stop = true; }));
+  const now = m => { const e = $('.now', d); if (e) e.textContent = m; }; let c = null, off = false; try { c = city ? await cityOf(city, r.country) : null; } catch { off = true; } if (stop) return;
+  if (!c) { d.close(); return cityDlg(r, off ? '인터넷에 연결되지 않아 위치를 찾지 못했습니다.' : city ? `「${city}」의 위치를 찾지 못했습니다.` : ''); }
+  now(`${c.name}의 명소 자료를 불러오는 중입니다`); const pool = await poolOf(c).catch(() => []); if (stop) return; let k = 0;
+  for (const x of r.spots) { now(`${r.spots.length}곳 가운데 ${++k}번째, ${x.name}`); for (const f of ['lat', 'lon', 'hit', 'at', 'spot', 'hours']) delete x[f]; const h = x.kind === 'place' && sameName(pool, x.name); if (h) { x.lat = h.lat; x.lon = h.lon; x.hit = h; x.hours = h.hours || null; } else { const f = x.kind !== 'place' ? (FOOD[c.id] || []).filter(v => v.lat != null && (v.name.replace(/\s/g, '') === x.name.replace(/\s/g, '') || (x.local && v.n === x.local))) : []; if (f.length === 1) { x.lat = f[0].lat; x.lon = f[0].lon; x.hours = f[0].hours || null; x.at = [f[0].n, f[0].addr].filter(Boolean).join(', '); } else await locate(x, c); } if (stop) return; }
+  d.close(); clipPick(r, c);
+}
+function cityDlg(r, why) { dialog('어느 도시인가요?', `<form class="form"><label>도시<input name="q" value="${esc(r.city)}" required autocomplete="off"></label><p class="err" ${why ? '' : 'hidden'} role="alert">${esc(why)}</p><div class="row end"><button class="go2">찾기</button></div></form>`, d => { $('form', d).onsubmit = e => { e.preventDefault(); const q = e.target.elements.q.value.trim(); if (!q) return; d.close(); clipFind(r, q); }; }); }
+/* 찾은 위치를 보여 주고 확인받는다 */
+function clipPick(r, c) {
+  const l = r.spots; l.forEach(x => { x.on = true; }); let asis = CLIP.dated(l) > 0, n = asis ? CLIP.dated(l) : CLIP.daysFor(l), start = F.start, busy = -1, edited = false;
+  dialog('찾은 장소 확인하기', '<div class="form cl"></div>', d => {
+    const box = $('.cl', d), on = () => l.filter(x => x.on), KN = { food: '식당', cafe: '카페' };
+    const paint = () => {
+      const f = document.activeElement?.id, miss = l.filter(x => x.lat == null).length, can = CLIP.dated(on()) > 0; if (!can) asis = false;
+      box.innerHTML = `<p class="quiet">${esc(c.name)}에서 ${l.length}곳 가운데 ${l.length - miss}곳을 찾았습니다. 주소가 맞는지 확인해 주세요.${miss ? ' 못 찾은 곳은 이름을 고쳐 다시 찾을 수 있습니다.' : ''}</p>
+      <ul class="res">${l.map((x, k) => `<li><label class="ck"><input type="checkbox" id="cp-${k}" data-on="${k}" ${x.on ? 'checked' : ''}><span><b>${esc(x.name)}</b>${x.local && x.local !== x.name ? ` <i>${esc(x.local)}</i>` : ''}<span>${[x.day && `${x.day}일차${x.time != null ? ' ' + E.hm(x.time) : ''}`, KN[x.kind], esc(x.why)].filter(Boolean).join(', ')}</span>${x.lat != null ? `<small class="okk">${x.hit ? '명소 자료에 있는 곳' : `${x.spot === 'addr' ? '주소로 찾음. ' : ''}${esc(String(x.at || '').slice(0, 90))}`}</small>` : '<small class="unk">미확인. 지도에서 찾지 못했습니다</small>'}</span></label>${x.lat != null ? `<a class="txt2" href="https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lon}" target="_blank" rel="noreferrer" aria-label="${esc(x.name)} 지도에서 보기">지도</a>` : ''}${x.lat == null ? `<div class="row keyr again"><input id="cq-${k}" value="${esc(x.local || x.name)}" aria-label="${esc(x.name)} 다시 찾을 이름"><button type="button" class="line" data-re="${k}" ${busy >= 0 ? 'disabled' : ''}>${busy === k ? '찾는 중' : '다시 찾기'}</button></div>` : ''}</li>`).join('')}</ul>
+      ${can ? `<fieldset><legend>날짜 나누기</legend><div class="wd w3"><label><input type="radio" name="as" id="as-1" value="1" ${asis ? 'checked' : ''}><span>글에 적힌 대로</span></label><label><input type="radio" name="as" id="as-0" value="" ${asis ? '' : 'checked'}><span>가까운 곳끼리</span></label></div></fieldset>` : ''}
+      <div class="two"><label>떠나는 날<input type="date" id="cp-s" min="${day0()}" max="${day0(700)}" value="${start}"></label><label>며칠<input type="number" id="cp-n" min="1" max="14" value="${asis ? CLIP.dated(on()) : n}" ${asis ? 'disabled' : ''}></label></div>
+      <p class="err" hidden role="alert"></p><div class="row end stick2"><button type="button" class="go2" data-mk ${on().length && busy < 0 ? '' : 'disabled'}>${on().length ? `${on().length}곳으로 일정 만들기` : '고른 것이 없습니다'}</button></div>`;
+      if (f && d.contains(document.getElementById(f))) document.getElementById(f).focus();
+    }; paint();
+    d.addEventListener('change', e => { const t = e.target; if (t.dataset.on) { l[+t.dataset.on].on = t.checked; if (!edited && !asis && on().length) n = CLIP.daysFor(on()); paint(); } else if (t.name === 'as') { asis = !!t.value; paint(); } else if (t.id === 'cp-s') start = t.value; else if (t.id === 'cp-n') { n = +t.value; edited = true; } });
+    d.addEventListener('click', async e => {
+      const re = e.target.closest('[data-re]'), mk = e.target.closest('[data-mk]'); if (re) { const k = +re.dataset.re, x = l[k], q = $(`#cq-${k}`, d).value.trim(); if (!q || busy >= 0) return; busy = k; paint(); $(`#cq-${k}`, d).value = q; const y = { name: q, local: '', addr: x.addr }, ok = await locate(y, c); busy = -1; if (!d.open) return; x.local = /[가-힣]/.test(q) ? x.local : q; if (/[가-힣]/.test(q)) x.name = q; if (ok) Object.assign(x, { lat: y.lat, lon: y.lon, at: y.at, spot: y.spot, hours: y.hours }); paint(); return toast(ok ? '위치를 찾았습니다. 주소를 확인해 주세요.' : '이 이름으로도 찾지 못했습니다. 현지어 이름으로 바꿔 보세요.'); }
+      if (!mk) return; const days = asis ? CLIP.dated(on()) : n, bad = !(Number.isInteger(days) && days >= 1 && days <= 14) ? '며칠인지는 1에서 14 사이로 적어 주세요.' : start && start < day0() ? '오늘이나 그 뒤의 날짜를 골라 주세요.' : ''; if (bad) { const er = $('.err', d); er.textContent = bad; er.hidden = false; return; }
+      d.close(); T = blank(c, days); T.fly = null; T.stay = { off: true }; T.start = start; const s = span(), p = CLIP.plan(on(), { n: days, asis, start, pace: T.opts.pace, from: s.dayStart, to: s.dayEnd, spans: s.spans, base: s.base }); T.days = p.days; T.places = p.places; clip = { text: '', ans: '' };
+      const miss = on().filter(x => x.lat == null).length; UI.tab = miss ? 'check' : 'plan'; UI.view = 'plan'; open(); toast(miss ? `${miss}곳은 위치를 모릅니다. 점검에서 확인해 주세요.` : `${on().length}곳으로 일정을 만들었습니다.`);
+    });
+  });
+}
 function pasteDlg() {
   dialog('적어 둔 일정 붙여넣기', `<form class="form"><label>도시<input name="city" value="${esc(F.city ? F.city.name : '')}" placeholder="서울" list="cl"><datalist id="cl">${CITIES.map(c => `<option value="${c.name}">`).join('')}</datalist></label><label>일정<textarea name="t" rows="9" placeholder="1일차\n10:00 경복궁\n북촌한옥마을 → 광장시장\n\n2일차\n국립중앙박물관"></textarea></label><p class="err" hidden></p><div class="row end"><button type="submit" class="go2">불러오기</button></div></form>`, d => $('form', d).addEventListener('submit', async e => {
     e.preventDefault(); const f = new FormData(e.target), er = $('.err', d), b = $('.go2', d), say = m => { er.textContent = m; er.hidden = !m; b.disabled = false; b.textContent = '불러오기'; }, q = f.get('city').trim(), ds = E.parsePlan(f.get('t'));
     if (!q) return say('도시를 적어 주세요.'); if (!ds.length) return say('장소를 찾지 못했습니다. 한 줄에 한 곳씩 적어 주세요.'); if (ds.length > 14) return say('14일까지 불러올 수 있습니다.');
-    b.disabled = true; b.textContent = '위치를 찾는 중입니다'; let c = CITIES.find(x => x.name === q);
-    try { if (!c) { const r = (await findCity(q))[0]; if (!r) return say('도시를 찾지 못했습니다. 이름을 확인해 주세요.'); c = { id: `w${r.lat.toFixed(3)}_${r.lon.toFixed(3)}`, name: r.name, country: r.country, lat: r.lat, lon: r.lon, km: 14, min: 3 }; } } catch { return say('인터넷에 연결되지 않아 위치를 찾지 못했습니다.'); }
+    b.disabled = true; b.textContent = '위치를 찾는 중입니다'; let c; try { c = await cityOf(q); } catch { return say('인터넷에 연결되지 않아 위치를 찾지 못했습니다.'); } if (!c) return say('도시를 찾지 못했습니다. 이름을 확인해 주세요.');
     const pool = await poolOf(c).catch(() => []), t = blank(c, ds.length); t.fly = null; t.stay = { off: true }; t.start = F.start; let miss = 0;
     for (let k = 0; k < ds.length; k++) for (const i of ds[k].items) { const it = { ...i, id: uid(), memo: '', kind: /^(점심|저녁|아침|식사)/.test(i.name) ? 'meal' : 'place' }; if (it.depart || it.ride) it.stay = 0; t.days[k].items.push(it); if (it.kind === 'meal') continue; const h = sameName(pool, i.query); if (h) { it.pid = h.id; t.places[it.id] = { lat: h.lat, lon: h.lon, cat: h.cat, img: h.img, desc: h.desc, pid: h.id, n: h.n }; it.stay ??= stayFor(h.cat, h.name); } else if (i.query) { b.textContent = `「${i.query}」 찾는 중`; const r = (await search(i.query, c, 1).catch(() => []))[0]; if (r) t.places[it.id] = { lat: r.lat, lon: r.lon, hours: r.hours, type: r.type }; else miss++; } }
     d.close(); T = t; UI.tab = miss ? 'check' : 'plan'; UI.view = 'plan'; open(); toast(miss ? `${miss}곳은 위치를 찾지 못했습니다. 점검에서 확인해 주세요.` : '일정을 불러왔습니다.');
   }));
 }
 const tripLines = () => { const l = [[false, '가는 편'], [true, '오는 편']].map(([b, t]) => { const x = R.leg(T, b); return x ? `${t}  ${x.no ? x.no + ' ' : ''}${x.from.name} ${E.hm(x.dep)} → ${x.to.name} ${E.hm(x.arr)}${x.arrDay > x.day ? ' (다음 날)' : ''}${x.sure ? '' : ' (예시 시각)'}` : ''; }).filter(Boolean), s = R.areaOf(T); if (s) l.push(`숙소  ${s.name}${s.guess ? ' (아직 정하지 않음)' : ''}`); return l; };
+/* 구글 마이맵스에 올릴 파일. 올리는 일은 구글에 로그인한 사용자가 직접 한다. */
+function mapDlg() {
+  const { pins, miss } = counts(T);
+  dialog('구글 지도로 보내기', !pins ? '<p>위치를 아는 장소가 없습니다. 일정에 장소를 먼저 넣어 주세요.</p>' : `<div class="form"><p class="quiet">장소 ${pins}곳을 날짜별 색으로 나눠 담습니다. 메모, 예약번호, 숙소, 비용은 넣지 않습니다.</p>${miss.length ? `<p class="unk">위치를 몰라 빠지는 곳: ${esc(miss.join(', '))}</p>` : ''}<ol class="how">
+  <li><div class="row"><button type="button" class="go2" data-k>지도 파일 내려받기</button></div></li>
+  <li><div class="row"><a class="line" href="https://www.google.com/maps/d/" target="_blank" rel="noreferrer">구글 마이맵스 열기</a></div><p class="note">PC에서 구글에 로그인한 뒤 「새 지도 만들기」, 「가져오기」를 차례로 눌러 받은 파일을 올리세요.</p></li>
+  <li><p>휴대폰 구글 지도 앱에서 봅니다</p><p class="note">같은 계정으로 로그인하고 「내 페이지」 맨 아래의 「지도」를 누르세요. 메뉴 이름은 앱 판에 따라 다를 수 있습니다.</p></li></ol>
+  <p class="note">지도의 선은 장소를 잇는 직선입니다. 일정을 고치면 파일을 다시 받아 올려야 합니다.</p></div>`, d => { const b = $('[data-k]', d); if (b) b.onclick = () => { const u = URL.createObjectURL(new Blob([kml(T, sim, descOf)], { type: 'application/vnd.google-earth.kml+xml' })), a = document.createElement('a'); a.href = u; a.download = fileName(T.title); a.click(); setTimeout(() => URL.revokeObjectURL(u), 3000); toast('지도 파일을 내려받았습니다.'); }; });
+}
 function saveDlg() {
-  dialog('저장하고 나누기', `<div class="form"><img class="prev" alt="일정 그림 미리보기"><div class="row end"><button type="button" class="line" data-s="text">글로 복사</button><button type="button" class="line" data-s="print">인쇄</button><button type="button" class="go2" data-s="png">그림 내려받기</button></div></div>`, async d => {
+  dialog('저장하고 나누기', `<div class="form"><img class="prev" alt="일정 그림 미리보기"><div class="row end"><button type="button" class="line" data-s="map">구글 지도로</button><button type="button" class="line" data-s="text">글로 복사</button><button type="button" class="line" data-s="print">인쇄</button><button type="button" class="go2" data-s="png">그림 내려받기</button></div></div>`, async d => {
     const blob = await picture(T, sim, tripLines()), u = URL.createObjectURL(blob); const pv = $('.prev', d); pv.src = u; pv.decode().catch(() => {}).then(() => pv.classList.add('ok')); d.addEventListener('close', () => setTimeout(() => URL.revokeObjectURL(u), 3000));
-    d.addEventListener('click', async e => { const s = e.target.closest('[data-s]'); if (!s) return; if (s.dataset.s === 'png') { const a = document.createElement('a'); a.href = u; a.download = `${T.title}.png`; a.click(); toast('그림을 내려받았습니다.'); } else if (s.dataset.s === 'print') { const f = document.createElement('iframe'); f.className = 'pr'; document.body.appendChild(f); f.contentDocument.body.innerHTML = `<img src="${u}" style="width:100%">`; const im = f.contentDocument.images[0]; const go = () => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 1500); }; im.complete ? go() : im.onload = go; } else copy(`${T.title}\n${tripLines().join('\n')}\n\n${T.days.map((d, n) => { const r = sim(n), dt = E.dateOf(T.start, n); return `${n + 1}일차${dt ? ` ${dt.getMonth() + 1}/${dt.getDate()}(${E.WD[dt.getDay()]})` : ''}\n${d.items.map((i, k) => `- ${E.hm(r[k].start)} ${i.name}${(T.places[i.id] || {}).menu ? ` (${T.places[i.id].menu})` : ''}${i.memo ? `: ${i.memo}` : ''}`).join('\n')}`; }).join('\n\n')}`, d); });
+    d.addEventListener('click', async e => { const s = e.target.closest('[data-s]'); if (!s) return; if (s.dataset.s === 'map') { d.close(); mapDlg(); } else if (s.dataset.s === 'png') { const a = document.createElement('a'); a.href = u; a.download = `${T.title}.png`; a.click(); toast('그림을 내려받았습니다.'); } else if (s.dataset.s === 'print') { const f = document.createElement('iframe'); f.className = 'pr'; document.body.appendChild(f); f.contentDocument.body.innerHTML = `<img src="${u}" style="width:100%">`; const im = f.contentDocument.images[0]; const go = () => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 1500); }; im.complete ? go() : im.onload = go; } else copy(`${T.title}\n${tripLines().join('\n')}\n\n${T.days.map((d, n) => { const r = sim(n), dt = E.dateOf(T.start, n); return `${n + 1}일차${dt ? ` ${dt.getMonth() + 1}/${dt.getDate()}(${E.WD[dt.getDay()]})` : ''}\n${d.items.map((i, k) => `- ${E.hm(r[k].start)} ${i.name}${(T.places[i.id] || {}).menu ? ` (${T.places[i.id].menu})` : ''}${i.memo ? `: ${i.memo}` : ''}`).join('\n')}`; }).join('\n\n')}`, d); });
   });
 }
 async function hours() {
@@ -516,7 +586,7 @@ document.addEventListener('click', async e => {
   if (D.go) {
     if (D.go !== 'manual' && b.tagName === 'A') e.preventDefault(); const nav = $('.top'); if (D.go === 'menu') { const o = nav.classList.toggle('open'); b.setAttribute('aria-expanded', String(o)); return; } nav.classList.remove('open'); $('.burger').setAttribute('aria-expanded', 'false');
     const to = s => s.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
-    if (D.go === 'home') scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); else if (D.go === 'pick') { if (!F.city) setCity(CITIES.find(c => c.id === 'paris')); to($('#pick')); } else if (D.go === 'mine') to($('#mine')); else if (D.go === 'paste') pasteDlg(); else if (D.go === 'build') { if (!F.city) setCity(CITIES.find(c => c.id === 'paris'), false); F.start = $('#date').value; begin('auto'); }
+    if (D.go === 'home') scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); else if (D.go === 'pick') { if (!F.city) setCity(CITIES.find(c => c.id === 'paris')); to($('#pick')); } else if (D.go === 'mine') to($('#mine')); else if (D.go === 'paste') pasteDlg(); else if (D.go === 'clip') clipDlg(); else if (D.go === 'build') { if (!F.city) setCity(CITIES.find(c => c.id === 'paris'), false); F.start = $('#date').value; begin('auto'); }
     return;
   }
   if (D.days) { F.days = Math.max(1, Math.min(10, F.days + +D.days)); $('#days').textContent = F.days + '일'; picks(); return; }
