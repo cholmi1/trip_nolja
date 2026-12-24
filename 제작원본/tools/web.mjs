@@ -16,7 +16,7 @@ if (!font.includes('../f/')) throw new Error('글꼴 조각 주소를 바꾸지 
 const css = await build({ stdin: { contents: font + fs.readFileSync('src/style.css', 'utf8').replace(/^@font-face\{[^}]*\}\s*/, ''), loader: 'css' }, minify: true, write: false }), style = put('style', 'css', css.outputFiles[0].contents);
 const mapcss = put('map', 'css', (await build({ entryPoints: [NM + 'maplibre-gl/dist/maplibre-gl.css'], minify: true, write: false, loader: { '.css': 'css' } })).outputFiles[0].contents);
 fs.cpSync('web', OUT, { recursive: true }); // img, 아이콘, manifest
-fs.copyFileSync('../app/licenses.txt', OUT + '/licenses.txt');
+fs.writeFileSync(OUT + '/licenses.txt', fs.readFileSync('../app/licenses.txt', 'utf8').trimEnd() + '\n\n==== Firebase JavaScript SDK (Copyright Google LLC, Apache License 2.0) ====\n\n' + fs.readFileSync('web/apache-2.0.txt', 'utf8'));
 const html = fs.readFileSync('web/index.html', 'utf8').replace('%STYLE%', style).replace('%MAPCSS%', mapcss).replace('%PRELOAD%', first.slice(1).map(f => `<link rel="modulepreload" href="${f}">`).join('')).replace('%MAIN%', first[0]); if (/%[A-Z]+%/.test(html)) throw new Error('첫 화면에 채우지 못한 칸이 있습니다');
 fs.writeFileSync(OUT + '/index.html', html);
 // 인터넷 없이 열 때 필요한 것. 큰 지구본 그림과 글꼴 조각은 한 번 본 뒤에 보관한다.

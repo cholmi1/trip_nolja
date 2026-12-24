@@ -106,7 +106,7 @@ function wireCover() {
     try { const r = await findCity(q); if (!r.length) { show([]); fault('city', `「${q}」라는 도시를 찾지 못했습니다. 도시 이름을 확인해 주세요.`); return null; } return r.map(x => ({ id: `w${x.lat.toFixed(3)}_${x.lon.toFixed(3)}`, name: x.name, country: x.country, addr: x.addr, lat: x.lat, lon: x.lon, km: 14, min: 3 })); }
     catch { show([]); fault('city', '도시를 찾지 못했습니다. 인터넷 연결을 확인해 주세요.'); return null; }
   };
-  inp.addEventListener('focus', () => { inp.select(); show(CITIES); }); inp.addEventListener('input', sug);
+  inp.addEventListener('focus', () => { inp.select(); show(CITIES); }); inp.addEventListener('input', sug); inp.addEventListener('change', () => { const c = CITIES.find(c => c.name === inp.value.trim()); if (c && (!F.city || F.city.id !== c.id)) setCity(c); });
   inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) show([]); }, 180));
   inp.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'ArrowDown' && opts.length) { e.preventDefault(); mark(act + 1); } else if (e.key === 'ArrowUp' && opts.length) { e.preventDefault(); mark(act - 1); } else if (e.key === 'Escape') show([]); else if (e.key === 'Enter' && act >= 0) { e.preventDefault(); take(opts[act]); } });
   ul.addEventListener('pointerdown', e => { const li = e.target.closest('[data-i]'); if (li) { e.preventDefault(); take(opts[+li.dataset.i]); } });
@@ -146,7 +146,7 @@ function onScroll() {
   if ($('#cover').hidden) return; const h = $('.hero'); if (!h) return;
   const p = Math.max(0, Math.min(1, scrollY / (h.offsetHeight - innerHeight)));
   h.style.setProperty('--p', p.toFixed(4)); h.classList.toggle('down', p > 0.12); $('.top').classList.toggle('solid', scrollY > h.offsetHeight - 80);
-  if (!F.city && p > 0.05) { F.city = CITIES.find(c => c.id === 'paris'); setCity(F.city); }
+  if (!F.city && p > 0.05) { const q = $('#city').value.trim(), c = CITIES.find(c => q ? c.name === q : c.id === 'paris'); if (c) setCity(c); } // 적어 둔 도시를 파리로 덮어쓰지 않는다
   if (globe) { globe.scroll(p); if (p >= 1) globe.stop(); else globe.start(); }
 }
 document.addEventListener('visibilitychange', () => { if (globe && !$('#cover').hidden) document.hidden ? globe.stop() : onScroll(); });
